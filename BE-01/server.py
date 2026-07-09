@@ -1,51 +1,13 @@
-import json
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import time
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import json, time
 
-class SimpleJSONHandler(BaseHTTPRequestHandler):
+class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        # Endpoint 1: Root status check
-        if self.path == '/':
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
-            self.end_headers()
-            response = {
-                "status": "success",
-                "message": "Welcome to the smallest backend!"
-            }
-            self.wfile.write(json.dumps(response).encode('utf-8'))
-        
-        # Endpoint 2: Server time check
-        elif self.path == '/time':
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
-            self.end_headers()
-            response = {
-                "epoch_time": time.time(),
-                "readable_time": time.ctime()
-            }
-            self.wfile.write(json.dumps(response).encode('utf-8'))
-        
-        # 404 handler
-        else:
-            self.send_response(404)
-            self.send_header('Content-Type', 'application/json')
-            self.end_headers()
-            response = {
-                "error": "Not Found",
-                "path": self.path
-            }
-            self.wfile.write(json.dumps(response).encode('utf-8'))
-
-def run(port=8000):
-    server_address = ('', port)
-    httpd = HTTPServer(server_address, SimpleJSONHandler)
-    print(f"Starting server on port {port}...")
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print("\nStopping server...")
-        httpd.server_close()
+        self.send_response(200 if self.path in ('/', '/time') else 404)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        res = {"msg": "Welcome"} if self.path == "/" else {"time": time.ctime()} if self.path == "/time" else {"err": "Not Found"}
+        self.wfile.write(json.dumps(res).encode())
 
 if __name__ == '__main__':
-    run()
+    HTTPServer(('', 8000), H).serve_forever()
